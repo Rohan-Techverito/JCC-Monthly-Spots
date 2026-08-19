@@ -25,6 +25,7 @@ public class MyStepsActions extends Constants implements NonThemedShowsName, The
     ArrayList<Long> comicContactNumbers = new ArrayList<Long>();
     ArrayList<String> comicSelectedVenues = new ArrayList<String>();
     ArrayList<String> comicInstaId = new ArrayList<String>();
+    ArrayList<String> comicGmailId = new ArrayList<String>();
     ArrayList<String> oldComicNames = new ArrayList<String>();
     ArrayList<Integer> timesOldComicsPerformed = new ArrayList<Integer>();
     Map<String, Integer> oldComicsMap = new HashMap<String, Integer>();
@@ -119,8 +120,18 @@ public class MyStepsActions extends Constants implements NonThemedShowsName, The
 
     public void combineComicsNameWithMobileNumber() {
         for (int i = 0; i < numberOfRows; i++) {
-            String comicMobileAndInstaId = comicContactNumbers.get(i) + " --> " + comicInstaId.get(i);
-            comicsMapWithMobileNumber.put(comicInitialNames.get(i), comicMobileAndInstaId);
+            String gmailId = (comicGmailId.size() > i) ? comicGmailId.get(i) : null;
+            String instaId = comicInstaId.get(i);
+            String mobileNumber = String.valueOf(comicContactNumbers.get(i));
+
+            String comicMobileAndGmailAndInstaId;
+            if (gmailId == null) {
+                comicMobileAndGmailAndInstaId = mobileNumber + " --> " + instaId;
+            } else {
+                comicMobileAndGmailAndInstaId = mobileNumber + " --> " + gmailId + " --> " + instaId;
+            }
+
+            comicsMapWithMobileNumber.put(comicInitialNames.get(i), comicMobileAndGmailAndInstaId);
         }
     }
 
@@ -144,15 +155,22 @@ public class MyStepsActions extends Constants implements NonThemedShowsName, The
         long comicMobileNumber;
         String venuesSelected;
         String instaId;
+        String gmailId;
 
         for (int i = 0; i < numberOfRows; i++) {
             comicName = String.valueOf(sheet1.getRow(i + 1).getCell(1));
             comicInitialNames.add(i, comicName);
             comicMobileNumber = Long.parseLong(String.valueOf((long) sheet1.getRow(i + 1).getCell(2).getNumericCellValue()));
             comicContactNumbers.add(i, comicMobileNumber);
+
+            // Gmail id is expected as the 3rd column in the JCC response (0-based index 3 => 2nd column as per sheet layout request)
+            // Using String.valueOf(cell) to preserve numeric-like strings as requested.
+            gmailId = String.valueOf(sheet1.getRow(i + 1).getCell(3));
+            comicGmailId.add(i, gmailId);
+
             venuesSelected = String.valueOf(sheet1.getRow(i + 1).getCell(colNum + 4));
             comicSelectedVenues.add(i, venuesSelected);
-            instaId = String.valueOf(sheet1.getRow(i + 1).getCell(3));
+            instaId = String.valueOf(sheet1.getRow(i + 1).getCell(4));
             comicInstaId.add(i, instaId);
         }
 
@@ -288,17 +306,42 @@ public class MyStepsActions extends Constants implements NonThemedShowsName, The
         Workbook wb = new XSSFWorkbook(fs);
         Sheet finalSpotSheet = wb.getSheet(sheetShowNameArray[number - 1]);
 
+        int rowIndex = 1;
         Iterator finalComicsIterator = comicsMapWithMobileNumber.entrySet().iterator();
         while (finalComicsIterator.hasNext()) {
 
             Map.Entry mapElement = (Map.Entry) finalComicsIterator.next();
             for (int i = 0; i < venueSpecificComicName.size(); i++) {
                 if (mapElement.getKey().toString().equalsIgnoreCase(venueSpecificComicName.get(i))) {
-//                    finalSpotSheet.createRow(i+1).createCell(0).setCellValue(mapElement.getKey().toString());
-                    System.out.print(mapElement.getKey().toString());
-//                    finalSpotSheet.getRow(i+1).createCell(1).setCellValue(mapElement.getValue().toString());
-                    System.out.print("-->" + mapElement.getValue().toString());
-                    System.out.println("\n--------------------------");
+
+                    String value = mapElement.getValue().toString();
+
+                    // Expected format: mobile --> gmail --> insta
+                    // Older/other formats might be: mobile --> insta
+                    String[] parts = value.split(" --> ");
+                    String mobile = parts.length > 0 ? parts[0] : null;
+                    String gmailId = parts.length > 2 ? parts[1] : (parts.length > 1 ? parts[1] : null);
+                    String instaId = parts.length > 2 ? parts[2] : (parts.length > 1 ? parts[1] : null);
+
+                    if (finalSpotSheet.getRow(rowIndex) == null) {
+                        finalSpotSheet.createRow(rowIndex);
+                    }
+                    finalSpotSheet.getRow(rowIndex).createCell(0).setCellValue(mapElement.getKey().toString());
+                    if (gmailId != null) {
+                        finalSpotSheet.getRow(rowIndex).createCell(1).setCellValue(gmailId);
+                    } else {
+                        finalSpotSheet.getRow(rowIndex).createCell(1).setCellValue("");
+                    }
+                    if (mobile != null && instaId != null) {
+                        finalSpotSheet.getRow(rowIndex).createCell(2).setCellValue(mobile + " --> " + instaId);
+                    } else if (mobile != null) {
+                        finalSpotSheet.getRow(rowIndex).createCell(2).setCellValue(mobile);
+                    } else {
+                        finalSpotSheet.getRow(rowIndex).createCell(2).setCellValue("");
+                    }
+
+                    rowIndex++;
+
                     break;
                 }
             }
