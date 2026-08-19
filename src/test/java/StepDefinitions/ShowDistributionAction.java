@@ -102,13 +102,14 @@ public class ShowDistributionAction extends ShowDistributionConstants {
         Sheet updatePerformerList = wb.createSheet("Updated Performer Details");
         updatePerformerList.createRow(0).createCell(0).setCellValue("S.No.");
         updatePerformerList.getRow(0).createCell(1).setCellValue("Comics Name");
-        updatePerformerList.getRow(0).createCell(2).setCellValue("Assigned Non-themed Show");
-        updatePerformerList.getRow(0).createCell(3).setCellValue("Sum of NTS");
-        updatePerformerList.getRow(0).createCell(4).setCellValue("Assigned Themed Show");
-        updatePerformerList.getRow(0).createCell(5).setCellValue("Sum of TS");
-        updatePerformerList.getRow(0).createCell(6).setCellValue("Assigned Hosting");
-        updatePerformerList.getRow(0).createCell(7).setCellValue("Sum of Hosting");
-        updatePerformerList.getRow(0).createCell(8).setCellValue("Total Sum of Assigned Show");
+        updatePerformerList.getRow(0).createCell(2).setCellValue("Gmail Id");
+        updatePerformerList.getRow(0).createCell(3).setCellValue("Assigned Non-themed Show");
+        updatePerformerList.getRow(0).createCell(4).setCellValue("Sum of NTS");
+        updatePerformerList.getRow(0).createCell(5).setCellValue("Assigned Themed Show");
+        updatePerformerList.getRow(0).createCell(6).setCellValue("Sum of TS");
+        updatePerformerList.getRow(0).createCell(7).setCellValue("Assigned Hosting");
+        updatePerformerList.getRow(0).createCell(8).setCellValue("Sum of Hosting");
+        updatePerformerList.getRow(0).createCell(9).setCellValue("Total Sum of Assigned Show");
 
         for (int i = 0; i < variableComicsName.length; i++) {
 
@@ -129,6 +130,15 @@ public class ShowDistributionAction extends ShowDistributionConstants {
             String listOfThemedShows = String.valueOf(variableComicsMappedWithThemedShows.get(variableComicsName[i])).replace("[","").replace("]","");
             String listOfHostingShows = String.valueOf(variableComicsMappedWithHostingShows.get(variableComicsName[i])).replace("[","").replace("]","");
 
+            String gmailId;
+            try {
+                gmailId = String.valueOf(user.getGmailId());
+            } catch (Exception e) {
+                gmailId = "";
+            }
+            if (gmailId == null) {
+                gmailId = "";
+            }
 
             System.out.println("Spots assigned to *" + comicName + "* for Non themed shows are *" + listOfNonThemedShows + "* and *Sum is " + sizeOfNonThemedSpots + "*");
             System.out.println("Spots assigned to *" + comicName + "* for Themed shows are *" + listOfThemedShows + "* and *Sum is " + sizeOfThemedSpots + "*");
@@ -140,13 +150,14 @@ public class ShowDistributionAction extends ShowDistributionConstants {
 
             updatePerformerList.createRow(i + 1).createCell(0).setCellValue(i + 1);
             updatePerformerList.getRow(i + 1).createCell(1).setCellValue(comicName);
-            updatePerformerList.getRow(i + 1).createCell(2).setCellValue(listOfNonThemedShows);
-            updatePerformerList.getRow(i + 1).createCell(3).setCellValue(sizeOfNonThemedSpots);
-            updatePerformerList.getRow(i + 1).createCell(4).setCellValue(listOfThemedShows);
-            updatePerformerList.getRow(i + 1).createCell(5).setCellValue(sizeOfThemedSpots);
-            updatePerformerList.getRow(i + 1).createCell(6).setCellValue(listOfHostingShows);
-            updatePerformerList.getRow(i + 1).createCell(7).setCellValue(sizeOfHostingSpots);
-            updatePerformerList.getRow(i + 1).createCell(8).setCellValue(totalSumOfSpots);
+            updatePerformerList.getRow(i + 1).createCell(2).setCellValue(gmailId);
+            updatePerformerList.getRow(i + 1).createCell(3).setCellValue(listOfNonThemedShows);
+            updatePerformerList.getRow(i + 1).createCell(4).setCellValue(sizeOfNonThemedSpots);
+            updatePerformerList.getRow(i + 1).createCell(5).setCellValue(listOfThemedShows);
+            updatePerformerList.getRow(i + 1).createCell(6).setCellValue(sizeOfThemedSpots);
+            updatePerformerList.getRow(i + 1).createCell(7).setCellValue(listOfHostingShows);
+            updatePerformerList.getRow(i + 1).createCell(8).setCellValue(sizeOfHostingSpots);
+            updatePerformerList.getRow(i + 1).createCell(9).setCellValue(totalSumOfSpots);
 
         }
         FileOutputStream fos = new FileOutputStream(pathForShowSheet);
